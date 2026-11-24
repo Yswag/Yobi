@@ -511,8 +511,8 @@ export class SabrSession {
       return direct
     }
 
-    await this.requestWithContext(format, sequence, key)
-    return this.segmentCache.get(key) ?? null
+    const segments: Map<string, Uint8Array> = await this.requestWithContext(format, sequence, key)
+    return segments.get(key) ?? this.segmentCache.get(key) ?? null
   }
 
   private cacheSegment(key: string, media: Uint8Array): void {
