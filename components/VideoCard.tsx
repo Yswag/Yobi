@@ -3,7 +3,7 @@ import type { ScrollVisibilityChangeOptions, VirtualNode } from "scripting"
 import type { OpenChannel, UnifiedVideoItem } from "../types/index"
 import { addToPlaylistFlow, copyVideoLink, toggleWatchLaterAction } from "../actions/index"
 import { formatCount } from "../utils/format"
-import { Avatar, Skeleton, Thumbnail } from "../ui/primitives"
+import { Avatar, ProviderMark, Skeleton, Thumbnail } from "../ui/primitives"
 import { pageContentWidth, radius, space, thumbHeight, type } from "../ui/theme"
 
 export { addToPlaylistFlow } from "../actions/index"
@@ -18,6 +18,7 @@ export interface CardAction {
 export interface VideoCardProps {
   item: UnifiedVideoItem
   layout?: "grid" | "row"
+  showProvider: boolean
   progressSeconds?: number
   meta?: string
   actions?: CardAction[]
@@ -112,7 +113,6 @@ function RowCard(props: VideoCardProps): VirtualNode {
         url={item.thumbnailUrl}
         width={ROW_THUMB_WIDTH}
         cornerRadius={radius.sm}
-        provider={item.provider}
         duration={item.duration}
         isLive={item.isLive}
         membersOnly={item.membersOnly}
@@ -129,7 +129,10 @@ function RowCard(props: VideoCardProps): VirtualNode {
         >
           {item.title}
         </Text>
-        <Text font={type.meta} foregroundStyle="secondaryLabel" lineLimit={1}>{item.authorName}</Text>
+        <HStack spacing={4} frame={{ maxWidth: "infinity", alignment: "leading" }}>
+          {props.showProvider ? <ProviderMark provider={item.provider} size={type.meta - 1} /> : null}
+          <Text font={type.meta} foregroundStyle="secondaryLabel" lineLimit={1}>{item.authorName}</Text>
+        </HStack>
         <HStack spacing={4} frame={{ maxWidth: "infinity", alignment: "leading" }}>
           <Text font={type.caption} foregroundStyle="tertiaryLabel" lineLimit={1} frame={{ maxWidth: "infinity", alignment: "leading" }}>
             {props.meta ?? metaText(item)}
@@ -158,7 +161,6 @@ function GridCard(props: VideoCardProps): VirtualNode {
       <Thumbnail
         url={item.thumbnailUrl}
         cornerRadius={radius.lg}
-        provider={item.provider}
         duration={item.duration}
         isLive={item.isLive}
         membersOnly={item.membersOnly}
@@ -190,9 +192,12 @@ function GridCard(props: VideoCardProps): VirtualNode {
           >
             {item.title}
           </Text>
-          <Text font={type.meta + 1} foregroundStyle="secondaryLabel" lineLimit={1}>
-            {joinCardMeta(item.authorName, props.meta ?? metaText(item))}
-          </Text>
+          <HStack spacing={4} frame={{ maxWidth: "infinity", alignment: "leading" }}>
+            {props.showProvider ? <ProviderMark provider={item.provider} size={type.meta} /> : null}
+            <Text font={type.meta + 1} foregroundStyle="secondaryLabel" lineLimit={1}>
+              {joinCardMeta(item.authorName, props.meta ?? metaText(item))}
+            </Text>
+          </HStack>
         </VStack>
         {cardMenu(item, props.actions)}
       </HStack>

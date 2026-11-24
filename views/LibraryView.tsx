@@ -55,6 +55,7 @@ import {
   SearchField,
 } from "../ui/primitives"
 import { motion, palette, radius, space, type } from "../ui/theme"
+import { hasMixedProviders } from "../utils/providers"
 
 export interface LibraryViewProps {
   onOpenChannel?: OpenChannel
@@ -177,22 +178,28 @@ export function LibraryView(props: LibraryViewProps): VirtualNode {
     deletePlaylist(playlist.id)
   }
 
-  const videoList = (items: UnifiedVideoItem[], actionsFor: (item: UnifiedVideoItem) => CardAction[]): VirtualNode => (
-    <LazyVStack spacing={4} frame={{ maxWidth: "infinity" }}>
-      {items.map((item: UnifiedVideoItem) => (
-        <VideoCard
-          key={item.id}
-          item={item}
-          layout="row"
-          actions={actionsFor(item)}
-          onSelect={() => {
-            void openVideo(item, { queue: items })
-          }}
-          onOpenChannel={props.onOpenChannel}
-        />
-      ))}
-    </LazyVStack>
-  )
+  const historyMixed: boolean = hasMixedProviders(filteredHistory.map((entry: WatchHistoryEntry) => entry.item))
+
+  const videoList = (items: UnifiedVideoItem[], actionsFor: (item: UnifiedVideoItem) => CardAction[]): VirtualNode => {
+    const mixed: boolean = hasMixedProviders(items)
+    return (
+      <LazyVStack spacing={4} frame={{ maxWidth: "infinity" }}>
+        {items.map((item: UnifiedVideoItem) => (
+          <VideoCard
+            key={item.id}
+            item={item}
+            layout="row"
+            showProvider={mixed}
+            actions={actionsFor(item)}
+            onSelect={() => {
+              void openVideo(item, { queue: items })
+            }}
+            onOpenChannel={props.onOpenChannel}
+          />
+        ))}
+      </LazyVStack>
+    )
+  }
 
   if (selectedPlaylist) {
     return (
@@ -258,6 +265,7 @@ export function LibraryView(props: LibraryViewProps): VirtualNode {
                 key={entryKey(entry)}
                 item={entry.item}
                 layout="row"
+                showProvider={historyMixed}
                 progressSeconds={entry.position}
                 meta={historyMeta(entry)}
                 onSelect={() => openEntry(entry, filteredHistory.map((item: WatchHistoryEntry) => item.item))}

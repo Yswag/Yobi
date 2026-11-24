@@ -61,6 +61,10 @@ export function providerColor(provider: Provider): Color {
   return provider === "bili" ? palette.bili : palette.yt
 }
 
+export function providerSymbol(provider: Provider): string {
+  return provider === "bili" ? "tv.fill" : "play.rectangle.fill"
+}
+
 export function thumbHeight(width: number): number {
   return Math.round((width * 9) / 16)
 }

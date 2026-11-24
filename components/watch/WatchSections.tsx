@@ -175,6 +175,7 @@ export function WatchRelatedList(props: {
           key={`related-${video.id}`}
           item={video}
           layout="row"
+          showProvider={false}
           onSelect={props.onSelect}
           onOpenChannel={props.onOpenChannel}
         />

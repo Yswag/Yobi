@@ -27,6 +27,7 @@ import {
   Thumbnail,
 } from "../../ui/primitives"
 import { palette, radius, space, type } from "../../ui/theme"
+import { hasMixedProviders } from "../../utils/providers"
 
 export const PLAYLIST_COVER_WIDTH: number = 120
 
@@ -140,6 +141,7 @@ export function PlaylistDetailView(props: {
 }): VirtualNode {
   const playlist: CustomPlaylist = props.playlist
   const items: UnifiedVideoItem[] = props.items
+  const mixed: boolean = hasMixedProviders(items)
 
   return (
     <ScrollView axes="vertical" scrollIndicator="hidden" frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
@@ -173,6 +175,7 @@ export function PlaylistDetailView(props: {
                 key={item.id}
                 item={item}
                 layout="row"
+                showProvider={mixed}
                 actions={[{
                   label: "從清單移除",
                   icon: "minus.circle",

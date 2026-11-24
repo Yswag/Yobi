@@ -22,6 +22,7 @@ import {
   subscribeStorageChanges,
 } from "../services/index"
 import { formatDuration } from "../utils/format"
+import { hasMixedProviders } from "../utils/providers"
 import { openVideo } from "../state/playerStore"
 import {
   ChipBar,
@@ -30,6 +31,7 @@ import {
   LayoutToggle,
   PageHeader,
   PROVIDER_FILTERS,
+  ProviderMark,
   SectionHeader,
   Thumbnail,
 } from "../ui/primitives"
@@ -61,7 +63,7 @@ function continueSignature(entries: WatchHistoryEntry[]): string {
     .join("|")
 }
 
-function ContinueCard(props: { entry: WatchHistoryEntry; onSelect: () => void }): VirtualNode {
+function ContinueCard(props: { entry: WatchHistoryEntry; showProvider: boolean; onSelect: () => void }): VirtualNode {
   const entry: WatchHistoryEntry = props.entry
   const total: number = entry.duration || entry.item.duration || 0
   const ratio: number = entryRatio(entry)
@@ -79,7 +81,6 @@ function ContinueCard(props: { entry: WatchHistoryEntry; onSelect: () => void })
         url={entry.item.thumbnailUrl}
         width={CONTINUE_CARD_WIDTH}
         cornerRadius={radius.md}
-        provider={entry.item.provider}
         durationText={total > 0 ? `剩 ${formatDuration(remaining)}` : undefined}
         progress={ratio}
       />
@@ -87,9 +88,12 @@ function ContinueCard(props: { entry: WatchHistoryEntry; onSelect: () => void })
         <Text font={type.body - 1} fontWeight="semibold" foregroundStyle="label" lineLimit={1}>
           {entry.item.title}
         </Text>
-        <Text font={type.meta} foregroundStyle="secondaryLabel" lineLimit={1}>
-          {entry.item.authorName}
-        </Text>
+        <HStack spacing={4} frame={{ maxWidth: "infinity", alignment: "leading" }}>
+          {props.showProvider ? <ProviderMark provider={entry.item.provider} size={type.meta - 1} /> : null}
+          <Text font={type.meta} foregroundStyle="secondaryLabel" lineLimit={1}>
+            {entry.item.authorName}
+          </Text>
+        </HStack>
       </VStack>
     </VStack>
   )
@@ -153,6 +157,9 @@ export function HomeView(props: HomeViewProps): VirtualNode {
     />
   )
 
+  const continueMixed: boolean = hasMixedProviders(continueEntries.map((entry: WatchHistoryEntry) => entry.item))
+  const feedMixed: boolean = hasMixedProviders(items)
+
   const continueSection: VirtualNode | null = continueEntries.length > 0
     ? (
       <VStack spacing={12} alignment="leading" frame={{ maxWidth: "infinity", alignment: "leading" }}>
@@ -163,6 +170,7 @@ export function HomeView(props: HomeViewProps): VirtualNode {
               <ContinueCard
                 key={`${entry.item.id}-${entry.cid ?? entry.page ?? 0}`}
                 entry={entry}
+                showProvider={continueMixed}
                 onSelect={() => {
                   void openVideo(entry.item, { cid: entry.cid, page: entry.page })
                 }}
@@ -195,6 +203,7 @@ export function HomeView(props: HomeViewProps): VirtualNode {
             key={item.id}
             item={item}
             layout={layoutMode}
+            showProvider={feedMixed}
             progressSeconds={getSavedPosition(item.id, item.cid)}
             scrollVisibility={index === feed.prefetchIndex ? feed.prefetchObserver : undefined}
             onSelect={handleSelect}

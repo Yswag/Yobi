@@ -214,6 +214,7 @@ export function ChannelView(props: ChannelViewProps): VirtualNode {
             key={video.id}
             item={video}
             layout={layoutMode}
+            showProvider={false}
             progressSeconds={getSavedPosition(video.id, video.cid)}
             scrollVisibility={index === shown.prefetchIndex ? shown.prefetchObserver : undefined}
             onSelect={handleSelect}

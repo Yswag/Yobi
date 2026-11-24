@@ -14,7 +14,7 @@ import {
 import type { Color, VirtualNode } from "scripting"
 import type { Provider } from "../types/index"
 import { formatDuration, providerBadgeLabel } from "../utils/format"
-import { palette, providerColor, radius, space, thumbHeight, type } from "./theme"
+import { palette, providerColor, providerSymbol, radius, space, thumbHeight, type } from "./theme"
 
 export function GlassIconButton(props: {
   icon: string
@@ -218,6 +218,16 @@ export function ProviderTag(props: { provider: Provider }): VirtualNode {
   )
 }
 
+export function ProviderMark(props: { provider: Provider; size?: number }): VirtualNode {
+  return (
+    <Image
+      systemName={providerSymbol(props.provider)}
+      font={props.size ?? 11}
+      foregroundStyle={providerColor(props.provider)}
+    />
+  )
+}
+
 export function MediaTag(props: { text: string; live?: boolean }): VirtualNode {
   return (
     <Text
@@ -269,7 +279,6 @@ export function Thumbnail(props: {
   url?: string
   width?: number
   cornerRadius?: number
-  provider?: Provider
   duration?: number
   durationText?: string
   isLive?: boolean
@@ -316,7 +325,6 @@ export function Thumbnail(props: {
             )}
           >
             <HStack spacing={4} frame={{ maxWidth: "infinity" }}>
-              {props.provider ? <ProviderTag provider={props.provider} /> : null}
               {props.membersOnly ? (
                 <HStack
                   spacing={3}

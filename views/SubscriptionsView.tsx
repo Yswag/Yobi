@@ -33,6 +33,7 @@ import {
   SectionHeader,
 } from "../ui/primitives"
 import { palette, space } from "../ui/theme"
+import { hasMixedProviders } from "../utils/providers"
 
 export interface SubscriptionsViewProps {
   onOpenChannel?: OpenChannel
@@ -246,6 +247,7 @@ export function SubscriptionsView(props: SubscriptionsViewProps): VirtualNode {
         />
       )
     } else {
+      const mixed: boolean = hasMixedProviders(displayedVideos)
       feed = (
         <LazyVStack spacing={layoutMode === "grid" ? space.cardGap : 4} frame={{ maxWidth: "infinity" }}>
           {displayedVideos.map((item: UnifiedVideoItem) => (
@@ -253,6 +255,7 @@ export function SubscriptionsView(props: SubscriptionsViewProps): VirtualNode {
               key={item.id}
               item={item}
               layout={layoutMode}
+              showProvider={mixed}
               progressSeconds={getSavedPosition(item.id, item.cid)}
               onSelect={handleSelect}
               onOpenChannel={props.onOpenChannel}

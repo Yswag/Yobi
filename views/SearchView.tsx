@@ -40,6 +40,7 @@ import {
   SectionHeader,
 } from "../ui/primitives"
 import { space } from "../ui/theme"
+import { hasMixedProviders } from "../utils/providers"
 
 export interface SearchViewProps {
   initialQuery?: string
@@ -170,6 +171,7 @@ export function SearchView(props: SearchViewProps): VirtualNode {
 
   const directLink: DirectLinkTarget | null = detectDirectLink(query)
   const sortedResults: UnifiedVideoItem[] = sortResults(results, sortBy)
+  const resultsMixed: boolean = hasMixedProviders(sortedResults)
 
   let content: VirtualNode
   if (hasSearched) {
@@ -192,6 +194,7 @@ export function SearchView(props: SearchViewProps): VirtualNode {
               key={item.id}
               item={item}
               layout={layout}
+              showProvider={resultsMixed}
               progressSeconds={getSavedPosition(item.id, item.cid)}
               scrollVisibility={index === paged.prefetchIndex ? paged.prefetchObserver : undefined}
               onSelect={(selected: UnifiedVideoItem) => {
