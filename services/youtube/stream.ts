@@ -1,5 +1,6 @@
 import type {
   AudioStreamTrack,
+  PlaybackBackend,
   StreamManifest,
   VideoQualityTrack,
   YoutubeStreamPreference,
@@ -308,13 +309,14 @@ export async function resolveYoutubeStream(
   const { primaryUrl, qualities, prepareQuality, dispose } = route
   const details: JsonObject = asObject(route.player["videoDetails"]) ?? {}
   const resolvedPrimaryUrl: string = chosenUrl || primaryUrl
+  const backend: PlaybackBackend = route.delivery === "sabr" ? "system" : "native"
 
   return {
     provider: "yt",
     rawId: videoId,
     delivery: route.delivery,
     primaryUrl: resolvedPrimaryUrl,
-    backend: "native",
+    backend,
     qualities,
     audioTracks: route.audioTracks,
     subtitles: parseSubtitleTracks(route.player),
@@ -322,16 +324,16 @@ export async function resolveYoutubeStream(
     duration: Number(details["lengthSeconds"] ?? 0),
     resolveQuality: async (
       qualityId: string,
-    ): Promise<{ url: string; backend: "auto" | "native" | "system" | "remux" }> => {
+    ): Promise<{ url: string; backend: PlaybackBackend }> => {
       const quality: VideoQualityTrack | undefined = qualities.find(
         (entry: VideoQualityTrack): boolean => entry.id === qualityId,
       )
       if (quality && prepareQuality) {
         const preparedUrl: string | null = await prepareQuality(quality.id)
         if (!preparedUrl) throw new Error("這個畫質暫時無法播放")
-        return { url: preparedUrl, backend: "native" }
+        return { url: preparedUrl, backend }
       }
-      return { url: quality?.url || resolvedPrimaryUrl, backend: "native" }
+      return { url: quality?.url || resolvedPrimaryUrl, backend }
     },
     dispose,
   }
