@@ -273,7 +273,7 @@ export async function resolveYoutubeStream(
   }
 
   const routes: Array<(id: string) => Promise<ResolvedRoute>> =
-    mode === "sabr" ? [resolveSabrRoute, resolveHlsRoute] : [resolveHlsRoute, resolveSabrRoute]
+    mode === "hls" ? [resolveHlsRoute, resolveSabrRoute] : [resolveSabrRoute, resolveHlsRoute]
   let route: ResolvedRoute | null = null
   let chosenUrl: string | null = null
   let firstError: unknown = null

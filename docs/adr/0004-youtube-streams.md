@@ -20,7 +20,7 @@
 
 ### 串流
 
-- 預設走 SABR。`sabr.ts` 自己解 UMP 封包與 protobuf，並產生本機 HLS／DASH manifest。
+- 「自動」先走 SABR，失敗才退回 HLS；只有選「HLS 優先」才反過來。`sabr.ts` 自己解 UMP 封包與 protobuf，並產生本機 HLS／DASH manifest。
 - SABR 的 init 一定要跟伺服器拿。直連網址可能指向另一個編碼；part 42（`FormatInitializationMetadata`）的 `lastModified` 才是「伺服器實際在送的那份」，它帶 init 與 index 的位置。直連 URL 只用來讀檔頭的 init／index（那兩段不需要 PO token）。
 - 播放清單的段數與時長取自 sidx，取不到才會被 5 秒格點帶去錯的段。產生 init 時要拿掉 sidx：播放器的 ffmpeg 5.0.1 讀到太大的 sidx 會解析錯位並以 `AVERROR_PATCHWELCOME` 拒開，HLS 的分段時間軸本來就看本地清單。
 - ABR 請求要跟官方播放器一致：`enabledTrackTypesBitfield`（0 = 影音、1 = 只有音、2 = 只有影）、播放能力、已持有 init 的格式，以及與目標同一個 adaptation set（容器與編碼家族要一致，否則伺服器會換掉 avc1→av01 或 mp4a→opus）。
