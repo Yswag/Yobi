@@ -176,9 +176,13 @@ async function resolveHlsRoute(videoId: string): Promise<ResolvedRoute> {
 }
 
 async function resolveSabrRoute(videoId: string): Promise<ResolvedRoute> {
-  const web: SabrPlayerInfo | null = await loadWebSabrPlayer(videoId, "MWEB").catch(() => null)
+  let webError: unknown = null
+  const web: SabrPlayerInfo | null = await loadWebSabrPlayer(videoId, "MWEB").catch((error: unknown): null => {
+    webError = error
+    return null
+  })
   const info: SabrPlayerInfo | null = web ?? (await loadSabrPlayer(videoId))
-  if (!info) throw new Error("YouTube 沒有 SABR 串流")
+  if (!info) throw webError instanceof Error ? webError : new Error("YouTube 沒有 SABR 串流")
   const sabrMod = await import("./sabr")
   const audio: SabrFormat | undefined = sabrMod.pickBestAudioFormat(info.formats)
   if (!audio) throw new Error("YouTube SABR 沒有音訊軌")
