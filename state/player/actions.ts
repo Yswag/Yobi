@@ -136,6 +136,7 @@ export async function openVideo(item: UnifiedVideoItem, options: OpenVideoOption
   const ctrl: VideoPlaybackController = getPlayerController()
   const settings: PlayerSettings = getSettings()
   runtime.streamSwitchPending = true
+  runtime.resumeAfterSwitch = null
   runtime.seekPendingCount = 0
   resetBackendFallback()
   saveCurrentHistory(true)
@@ -183,6 +184,7 @@ export async function openVideo(item: UnifiedVideoItem, options: OpenVideoOption
     isBoosting2x: false,
     selectedQualityId: "auto",
     selectedQualityLabel: "自動",
+    selectedAudioTrackId: null,
     selectedSubtitleId: null,
     activeCid: initialCid,
     activePage: initialPage,
@@ -265,6 +267,7 @@ export async function openVideo(item: UnifiedVideoItem, options: OpenVideoOption
       manifest,
       selectedQualityId: picked.id,
       selectedQualityLabel: picked.label,
+      selectedAudioTrackId: manifest.defaultAudioTrackId ?? null,
       activeCid,
     })
     if (readDraftStore().isFullscreen) syncFullscreenOrientation()
@@ -472,7 +475,11 @@ export async function selectQuality(qualityId: string, options: { resume?: boole
     runtime.openRequestSeq !== expectedOpenSeq || runtime.streamActionSeq !== actionSeq
   const ctrl: VideoPlaybackController = getPlayerController()
   const currentPos: number = readDraftProgress().position
-  const wasPlaying: boolean = options.resume ?? (store.status === "playing" || store.status === "error")
+  const wasPlaying: boolean =
+    options.resume ??
+    runtime.resumeAfterSwitch ??
+    ["playing", "buffering", "loading", "error"].includes(store.status)
+  runtime.resumeAfterSwitch = wasPlaying
 
   const track: VideoQualityTrack | undefined = manifest.qualities.find(
     (entry: VideoQualityTrack): boolean => entry.id === qualityId,
@@ -488,7 +495,7 @@ export async function selectQuality(qualityId: string, options: { resume?: boole
 
   try {
     const resolved = manifest.resolveQuality
-      ? await manifest.resolveQuality(qualityId)
+      ? await manifest.resolveQuality(qualityId, store.selectedAudioTrackId ?? undefined)
       : {
           url: track?.url ?? manifest.primaryUrl,
           backend: manifest.backend,
@@ -535,7 +542,16 @@ export async function selectQuality(qualityId: string, options: { resume?: boole
       errorText: message,
     })
     emitStore()
+  } finally {
+    if (!isStale()) runtime.resumeAfterSwitch = null
   }
+}
+
+export async function selectAudioTrack(audioTrackId: string): Promise<void> {
+  const store = readDraftStore()
+  if (store.selectedAudioTrackId === audioTrackId) return
+  patchStore({ selectedAudioTrackId: audioTrackId })
+  await selectQuality(store.selectedQualityId)
 }
 
 export async function selectPage(pagePart: VideoPagePart): Promise<void> {
@@ -557,6 +573,7 @@ export async function selectPage(pagePart: VideoPagePart): Promise<void> {
   })
   resetSponsorForPageSwitch()
   resetBackendFallback()
+  runtime.resumeAfterSwitch = null
   replaceProgress({
     position: 0,
     duration: pagePart.duration || readDraftProgress().duration,
