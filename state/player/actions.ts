@@ -297,7 +297,7 @@ export async function openVideo(item: UnifiedVideoItem, options: OpenVideoOption
       emitProgress()
       warmStreamStart(url, resumeAt)
     }
-    await openStream(ctrl, { url, backend, headers }, isStale)
+    await openStream(ctrl, { url, backend, headers, isLive: manifest.isLive }, isStale)
     if (isStale()) return
 
     if (resumeAt > 0) {
@@ -500,7 +500,7 @@ export async function selectQuality(qualityId: string, options: { resume?: boole
     const headers = resolved.headers ?? manifest.headers
     runtime.streamSwitchPending = true
     if (currentPos > 0.5 && !isLivePlayback()) warmStreamStart(url, currentPos)
-    await openStream(ctrl, { url, backend, headers }, isStale)
+    await openStream(ctrl, { url, backend, headers, isLive: manifest.isLive }, isStale)
     if (isStale()) return
     if (currentPos > 0.5 && !isLivePlayback()) {
       try {
@@ -599,7 +599,7 @@ export async function selectPage(pagePart: VideoPagePart): Promise<void> {
     emitStore()
 
     const { primaryUrl: url, backend, headers } = manifest
-    await openStream(ctrl, { url, backend, headers }, isStale)
+    await openStream(ctrl, { url, backend, headers, isLive: manifest.isLive }, isStale)
     if (isStale()) return
     await restoreControllerSettings()
     if (isStale()) return
