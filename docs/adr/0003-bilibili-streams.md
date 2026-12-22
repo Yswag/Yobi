@@ -14,7 +14,7 @@
 - **優先用 HLS，交給 system 後端**（見 ADR-0002）。段邊界不會露出空窗，seek 不會卡死；沒有 sidx 或串流伺服器起不來才退回 SegmentList MPD。軌道只準備一次，兩種 manifest 共用同一份準備結果，避免兩邊選到不同 track。
 - **片段一律走本機代理**。bili 的 CDN 要 `Referer`，但播放器對本機 manifest 的片段請求不會帶 header。MPD 也由 `localProxy` 供檔，回應必須帶 `Content-Length`，DASH 解析器才讀得懂。
 - **開片前先向 CDN 直接抓檔頭**（0 到 indexRange 結尾，init＋sidx 約 2 KB）。走代理要先下載整個 1 MB 的第 0 格。抓到的位元組種進代理，播放器要 init 時直接回；每條軌並行拿，不然音軌得等影片軌。
-- **HLS 由 dash payload 直接生**，不經過 MPD：每段一個帶副檔名的本機網址（native 後端沒副檔名會回 no playable track），時長取 sidx 的精確值。音軌整條當一片：AAC 在 fMP4 每個 segment 各自帶 priming，切段播放會在接縫出現雜音。
+- **HLS 由 dash payload 直接生**，不經過 MPD：每段一個帶副檔名的本機網址（native 後端沒副檔名會回 no playable track），時長取 sidx 的精確值。音軌跟影片一樣照 sidx 切段：整條當一片時，seek 要先讀過前面的音訊，越後面越慢（47 分鐘的片後段 6.5 秒，切段後 1.4 秒）。各段是同一次編碼的連續切片，接縫聽不出雜音。
 - **HLS 標記**：分數幀率要轉十進位（`2997/100`）。DoVi 不能直接宣告 `dvh1`，要改回 `hvc1` 並用 `SUPPLEMENTAL-CODECS` 描述（125 = HDR10，126 = 杜比視界）。不壓幀率。`bandwidth` 要宣告峰值，DASH 的均值太低會被 CoreMedia 判 -12318。
 - **線路評分**只用播放本來就要抓的 1 MB 格子計分，不另外測速；分數是每 MB 耗時的指數平均，越低越好，跨影片共用、只在這次執行內有效。換主線路要快 1.5 倍以上才換，否則只會來回切。試線的格子算進網速但不是主線路，不更新面板上的「線路」；被播放器搬回來的試線不記分（只知道「至少這麼慢」）。
 - **4K 以上沒有替代編碼就整條畫質不給**，不降級硬播。
